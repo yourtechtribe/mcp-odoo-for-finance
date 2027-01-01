@@ -1,100 +1,98 @@
-# MCP-Odoo
+# MCP Odoo for Finance
 
-Model Context Protocol server for Odoo integration, allowing AI agents to access and manipulate Odoo data through a standardized interface.
+A read-only [MCP](https://modelcontextprotocol.io) server that lets an AI agent answer accounting questions from your Odoo:
 
-## Overview
+- Which vendor bills and customer invoices are still owed?
+- What has been matched against each invoice: which payments, which credit notes or manual entries?
+- Which entries touch account 572, and how does money flow from one account to another?
 
-MCP-Odoo provides a bridge between Odoo ERP systems and AI agents using the Model Context Protocol (MCP). This enables AI systems to:
+It only reads. It cannot create, change, post or reconcile anything: the Odoo client refuses every model method except `search`, `search_read`, `search_count`, `read` and `fields_get`, before the request leaves your machine.
 
-- Access partner information
-- View and analyze accounting data including invoices and payments
-- Perform reconciliation of financial records
-- Query vendor bills and customer invoices
+## Install
 
-## Features
-
-- 🔌 Easy integration with Odoo instances
-- 🤖 Standard MCP interface for AI agent compatibility
-- 📊 Rich accounting data access
-- 🔒 Secure authentication with Odoo
-
-## Installation
+Python 3.10 or newer.
 
 ```bash
-# Clone the repository
-git clone https://github.com/yourtechtribe/model-context-protocol-mcp-odoo.git
-cd model-context-protocol-mcp-odoo
-
-# Install dependencies
-pip install -r requirements.txt
+git clone https://github.com/yourtechtribe/mcp-odoo-for-finance.git
+cd mcp-odoo-for-finance
+python3 -m venv .venv
+.venv/bin/pip install .
 ```
 
-## Configuration
+## Configure
 
-Create a `.env` file in the project root with the following variables:
+Environment variables, or a `.env` file in the directory you start the server from:
 
+| Variable | |
+|---|---|
+| `ODOO_URL` | `https://your-odoo.example.com` |
+| `ODOO_DB` | database name |
+| `ODOO_USERNAME` | login |
+| `ODOO_API_KEY` or `ODOO_PASSWORD` | an API key is preferred |
+
+Use a dedicated Odoo user with read-only accounting access, so Odoo enforces the limit as well.
+
+## Use
+
+With an MCP client that starts local servers (stdio, the default):
+
+```json
+{
+  "mcpServers": {
+    "odoo": {
+      "command": "/absolute/path/to/mcp-odoo-for-finance/.venv/bin/mcp-odoo",
+      "env": {
+        "ODOO_URL": "https://your-odoo.example.com",
+        "ODOO_DB": "your_database",
+        "ODOO_USERNAME": "reader@example.com",
+        "ODOO_API_KEY": "..."
+      }
+    }
+  }
+}
 ```
-ODOO_URL=https://your-odoo-instance.com
-ODOO_DB=your_database
-ODOO_USERNAME=your_username
-ODOO_PASSWORD=your_password
-HOST=0.0.0.0
-PORT=8080
-```
 
-## Usage
+Over HTTP: `mcp-odoo --transport streamable-http` (or `sse`) listens on `127.0.0.1:8080`.
 
-Start the MCP server:
+**The server has no authentication.** Anyone who can reach the port can read your accounting. It refuses to listen on any other address unless you set `ODOO_MCP_ALLOW_REMOTE=true`; do that only behind a proxy or network that authenticates.
+
+## Tools
+
+| Tool | What it returns |
+|---|---|
+| `list_vendor_bills`, `list_customer_invoices` | invoices by partner and date; `pending=true` for posted ones still owed |
+| `get_invoice_details` | one invoice with its lines |
+| `list_payments` | payments, or those matched to one invoice |
+| `reconcile_invoices_and_payments` | a report per posted invoice: matched payments, other matched entries, paid and outstanding |
+| `list_accounting_entries` | miscellaneous journal entries |
+| `find_entries_by_account` | entries touching an account code prefix |
+| `trace_account_flow` | entries linking two account code prefixes, directly or through a partner |
+| `list_suppliers`, `list_customers` | partners |
+| `odoo_version` | connection check |
+
+Resources: `resource://partners` and `resource://partners/{partner_id}`.
+
+"Matched" comes from Odoo's own reconciliation records (`account.partial.reconcile`): the server does not guess by amount or date. `matched_amount_company_currency` is in the company currency.
+
+## Tested with
+
+Odoo Community 17, 18 and 19, with invented data from `scripts/lab.sh`. Other versions and Enterprise have not been tested.
+
+## Develop
 
 ```bash
-# Using the SSE transport (default)
-python -m mcp_odoo_public
+.venv/bin/pip install -e ".[test]"
+.venv/bin/pytest                      # against an in-memory fake Odoo
 
-# Using stdio for local agent integration
-python -m mcp_odoo_public --transport stdio
+scripts/lab.sh up 19                  # disposable real Odoo (podman; RUNTIME=docker for Docker)
+ODOO_LAB_URL=http://127.0.0.1:8019 .venv/bin/pytest tests/test_live_odoo.py
+scripts/lab.sh down 19
 ```
-
-## Documentation
-
-Comprehensive documentation is available in the `docs/` directory:
-
-- [Documentation Home](docs/index.md) - Start here for an overview of all documentation
-- [Implementation Guide](docs/implementation_guide.md) - Detailed architecture and implementation details
-- [Accounting Functionality](docs/accounting_guide.md) - In-depth guide to accounting features
-- [Troubleshooting](docs/troubleshooting.md) - Solutions for common issues
-- [Usage Examples](docs/examples/basic_usage.md) - Practical examples to get started
-
-## Development
-
-### Project Structure
-
-- `mcp_odoo_public/`: Main package
-  - `odoo/`: Odoo client and related modules
-  - `resources/`: MCP resources definitions (tools and schemas)
-  - `server.py`: MCP server implementation
-  - `config.py`: Configuration management
-  - `mcp_instance.py`: FastMCP instance definition
-
-### Adding New Resources
-
-Resources define the capabilities exposed to AI agents through MCP. To add a new resource:
-
-1. Create a new file in the `resources/` directory
-2. Define your resource using the `@mcp.tool()` decorator
-3. Import your resource in `resources/__init__.py`
-
-For detailed instructions, see the [Implementation Guide](docs/implementation_guide.md).
 
 ## License
 
-This project is licensed under the MIT License - see the LICENSE file for details.
+MIT, see [LICENSE](LICENSE).
 
 ## Author
 
-Albert Gil López  
-- Email: albert.gil@yourtechtribe.com
-- LinkedIn: https://www.linkedin.com/in/albertgilopez/
-
-## Contributing
-
-Contributions are welcome! Please feel free to submit a Pull Request. 
+Albert Gil López · [LinkedIn](https://www.linkedin.com/in/albertgilopez/) · albert.gil@yourtechtribe.com

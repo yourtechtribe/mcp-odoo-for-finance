@@ -23,7 +23,7 @@ We use GitHub to host code, to track issues and feature requests, as well as acc
 
 ### Issues
 
-We use GitHub issues to track public bugs. Report a bug by [opening a new issue](https://github.com/yourtechtribe/mcp-odoo/issues/new); it's that easy!
+We use GitHub issues to track public bugs. Report a bug by [opening a new issue](https://github.com/yourtechtribe/mcp-odoo-for-finance/issues/new); it's that easy!
 
 ## Coding Style
 

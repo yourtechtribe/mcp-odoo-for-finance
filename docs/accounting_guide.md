@@ -1,3 +1,5 @@
+> **Written for version 0.1.** Commands, options and tool names may have changed. The [README](../README.md) is current.
+
 # Accounting Functionality Guide
 
 This guide explains in detail how MCP-Odoo handles accounting data from Odoo, particularly focusing on invoices, payments, and reconciliation.

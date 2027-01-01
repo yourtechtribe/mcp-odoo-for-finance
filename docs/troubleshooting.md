@@ -1,3 +1,5 @@
+> **Written for version 0.1.** Commands, options and tool names may have changed. The [README](../README.md) is current.
+
 # Troubleshooting Guide
 
 This guide addresses common issues that may arise when using the MCP-Odoo connector, with a special focus on context handling and error resolution.

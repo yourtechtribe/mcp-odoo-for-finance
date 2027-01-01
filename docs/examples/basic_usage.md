@@ -1,3 +1,5 @@
+> **Written for version 0.1.** Commands, options and tool names may have changed. The [README](../../README.md) is current.
+
 # Basic Usage Example
 
 This guide demonstrates how to use the MCP-Odoo connector with an AI agent to perform accounting data analysis.
