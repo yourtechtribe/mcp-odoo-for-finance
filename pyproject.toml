@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mcp-odoo"
+version = "0.2.0"
+description = "Read-only MCP server for Odoo accounting: invoices, payments and reconciliation"
+readme = "README.md"
+license = { file = "LICENSE" }
+authors = [{ name = "Albert Gil López", email = "albert.gil@yourtechtribe.com" }]
+requires-python = ">=3.10"
+# mcp 2.x removed mcp.server.fastmcp; below 1.23 it does not import with current pydantic
+dependencies = ["mcp>=1.23,<2", "python-dotenv>=1.0", "pydantic>=2.7"]
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[project.scripts]
+mcp-odoo = "mcp_odoo_public.__main__:main"
+
+[project.urls]
+Repository = "https://github.com/yourtechtribe/mcp-odoo-for-finance"
+
+[tool.setuptools.packages.find]
+include = ["mcp_odoo_public*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

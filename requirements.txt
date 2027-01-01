@@ -1,9 +1,4 @@
-# FastMCP
-fastmcp
-
-# Config management
-python-dotenv
-pydantic
-
-# Async support
-asyncio
+# mcp 2.x removed mcp.server.fastmcp; below 1.23 it does not import with current pydantic
+mcp>=1.23,<2
+python-dotenv>=1.0
+pydantic>=2.7

@@ -1,3 +1,5 @@
+> **Written for version 0.1.** Commands, options and tool names may have changed. The [README](../README.md) is current.
+
 # MCP-Odoo Implementation Guide
 
 This guide provides comprehensive information about implementing and extending the MCP-Odoo connector, which bridges Odoo ERP systems with AI agents using the Model Context Protocol (MCP).

@@ -1,3 +1,5 @@
+> **Written for version 0.1.** Commands, options and tool names may have changed. The [README](../../README.md) is current.
+
 # Integrating MCP-Odoo with AI Agents
 
 This guide demonstrates how to integrate the MCP-Odoo server with AI agents using LangGraph and popular LLM providers like OpenAI and Anthropic.
